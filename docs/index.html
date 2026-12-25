@@ -55,6 +55,9 @@ input:focus{border-color:var(--gold)}
 .bottom-nav button{flex:1;min-height:68px;border:none;border-radius:18px;background:transparent;color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;padding:6px 2px;font-family:inherit}
 .bottom-nav button .ic{display:flex;align-items:center;justify-content:center;height:32px;margin-bottom:2px}.bottom-nav button .ic svg{width:28px;height:28px;display:block}
 .bottom-nav button.sel{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1202}
+.pedir-head{text-align:center;margin:0 0 14px;padding:0 6px}
+.pedir-head h2{font-size:30px;line-height:1.15;margin:0;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.65)}
+.pedir-head .not-karaoke{display:inline-block;margin-top:10px;background:rgba(255,107,184,.18);border:1.5px solid var(--pink);color:#ffd3e8;border-radius:999px;padding:7px 14px;font-size:16px;font-weight:700;line-height:1.25}
 .page-title{font-size:28px;margin:0 0 14px}
 .toast{position:fixed;left:18px;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));background:rgba(12,7,40,.96);border:1.5px solid var(--gold);color:var(--cream);border-radius:18px;padding:16px 18px;font-size:17px;font-weight:600;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 .toast.show{opacity:1}
@@ -82,11 +85,15 @@ input:focus{border-color:var(--gold)}
   <div class="sub">Conhece, faz teu pré-cadastro e chega pronto pra cantar</div>
   <div style="text-align:center;margin:-6px 0 16px"><span class="demo-badge">DEMONSTRAÇÃO + PRÉ-CADASTRO</span></div>
 
-  <section id="page-pedir" class="page card">
-    <h2 class="page-title">Pedir uma música</h2>
+  <div id="page-pedir" class="page">
+    <div class="pedir-head">
+      <h2>Adicione músicas a playlist</h2>
+      <div class="not-karaoke">Atenção aqui não é o karaokê</div>
+    </div>
+    <section class="card">
     <p class="hint">Playlist livre: adiciona quantas músicas quiser. 🎵</p>
     <label for="pedir-search">Nome da música</label>
-    <input id="pedir-search" type="text" autocomplete="off" placeholder="Qualquer música, como você quiser">
+    <input id="pedir-search" type="text" autocomplete="off" placeholder="Qualquer música">
     <div style="height:14px"></div>
     <button id="pedir-btn-search" class="btn btn-primary" type="button">🔎 Buscar música</button>
     <p id="pedir-status" class="hint"></p>
@@ -95,7 +102,8 @@ input:focus{border-color:var(--gold)}
     <div id="pedir-now" class="status"></div>
     <div id="pedir-queue"></div>
     <p class="hint">Exemplo de como aparece no dia da festa. 🎶</p>
-  </section>
+    </section>
+  </div>
 
   <section id="page-cantar" class="page card hidden">
     <h2 class="page-title" id="cantar-title">Escolher meu karaokê</h2>
