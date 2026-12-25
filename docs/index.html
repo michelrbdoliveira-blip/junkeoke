@@ -66,8 +66,6 @@ input:focus{border-color:var(--gold)}
 .locked-box .big{font-size:30px;font-weight:800;color:var(--gold);line-height:1.2}
 .locked-box .pos{font-size:19px;margin-top:8px}
 .locked-box .song{font-size:17px;font-weight:600;margin-top:12px;line-height:1.35}
-.locked-acts{display:flex;gap:12px;margin-top:20px}
-.locked-acts .btn{flex:1}
 </style>
 </head>
 <body>
@@ -92,7 +90,7 @@ input:focus{border-color:var(--gold)}
   </section>
 
   <section id="page-cantar" class="page card hidden">
-    <h2 class="page-title">Escolher meu karaokê</h2>
+    <h2 class="page-title" id="cantar-title">Escolher meu karaokê</h2>
     <div id="cantar-search-area">
       <p class="hint">Um pedido por vez. Entrou na fila, fecha ali até cantar. 🎤</p>
       <label for="cantar-search">Nome da música</label>
@@ -103,10 +101,12 @@ input:focus{border-color:var(--gold)}
       <div id="cantar-results"></div>
     </div>
     <div id="cantar-locked" class="locked-box hidden"></div>
-    <h2 class="queue-head">🎤 Fila do karaokê</h2>
-    <div id="cantar-now" class="status"></div>
-    <div id="cantar-queue"></div>
-    <p class="hint">Exemplo: ninguém interrompe quem canta, e a nota só aparece no final. ⭐</p>
+    <div id="cantar-queue-area">
+      <h2 class="queue-head">🎤 Fila do karaokê</h2>
+      <div id="cantar-now" class="status"></div>
+      <div id="cantar-queue"></div>
+      <p class="hint">Exemplo: ninguém interrompe quem canta, e a nota só aparece no final. ⭐</p>
+    </div>
   </section>
 
   <section id="page-placar" class="page card hidden">
@@ -286,7 +286,7 @@ var RESULTS={
   cantar:[["Evidências (Karaokê)","Karaokê Brasil","KARAOKÊ"],["Evidências (Instrumental)","Piano Cover","INSTRUMENTAL"],["Tempo Perdido (Karaokê)","Karaokê Brasil","KARAOKÊ"]]
 };
 var STANDINGS=[["Maria",3,92,241],["João",2,85,158],["Bia",2,78,140],["Pedro",1,64,64]];
-var myDemo=null,changingSong=false;
+var myDemo=null;
 function pages(){return ["pedir","cantar","placar","eu"]}
 function showPage(page){if(pages().indexOf(page)<0)page="pedir";currentPage=page;
   pages().forEach(function(p){$("page-"+p).classList.toggle("hidden",p!==page)});
@@ -301,25 +301,15 @@ function queueHtml(items,icon){
 }
 function renderLock(){
   var inQueue=!!myDemo;
-  $("cantar-search-area").classList.toggle("hidden",inQueue&&!changingSong);
+  $("cantar-search-area").classList.toggle("hidden",inQueue);
+  $("cantar-title").classList.toggle("hidden",inQueue);
+  $("cantar-queue-area").classList.toggle("hidden",inQueue);
   var box=$("cantar-locked");
-  if(!inQueue||changingSong){box.classList.add("hidden");box.innerHTML="";return}
+  if(!inQueue){box.classList.add("hidden");box.innerHTML="";return}
   box.innerHTML="<div class='big'>Você está na fila</div>"+
-    "<div class='pos'>Posição <b>"+myDemo.position+"</b> na fila do karaokê</div>"+
     "<div class='song'>"+esc(myDemo.title)+"</div>"+
-    "<div class='locked-acts'>"+
-    "<button id='btn-karaoke-cancel' class='btn btn-glass' type='button'>Cancelar</button>"+
-    "<button id='btn-karaoke-change' class='btn btn-primary' type='button'>Trocar música</button></div>";
+    "<div class='pos'>Posição <b>"+myDemo.position+"</b></div>";
   box.classList.remove("hidden");
-  $("btn-karaoke-cancel").onclick=function(){
-    karaokeQueue=karaokeQueue.filter(function(item){return item[1]!=="Você"});
-    myDemo=null;changingSong=false;renderDemo();
-  };
-  $("btn-karaoke-change").onclick=function(){
-    changingSong=true;$("cantar-results").innerHTML="";$("cantar-search").value="";
-    $("cantar-status").textContent="Escolhe a música nova — tua posição na fila continua a mesma.";
-    renderLock();$("cantar-search").focus();
-  };
 }
 function renderDemo(){
   $("pedir-now").innerHTML="🎵 Tocando agora (pedido de <b>Bia</b>)<br>Imagine — John Lennon";
@@ -340,10 +330,7 @@ function doSearch(tab){
       var v=RESULTS[tab][parseInt(b.dataset.i,10)];
       $(tab+"-results").innerHTML="";$(tab+"-search").value="";$(tab+"-status").textContent="";
       if(tab==="pedir"){playlistQueue.push([v[0],"Você"])}
-      else if(changingSong&&myDemo){
-        karaokeQueue[myDemo.position-1]=[v[0],"Você"];
-        myDemo.title=v[0];changingSong=false;
-      }else{
+      else if(!myDemo){
         karaokeQueue.push([v[0],"Você"]);
         myDemo={position:karaokeQueue.length,title:v[0]};
       }
