@@ -145,7 +145,7 @@ input:focus{border-color:var(--gold)}
     <div id="code-area" class="hidden">
       <h2 style="margin-top:26px">🎉 Chegou na festa?</h2>
       <button id="btn-enter-party" class="btn btn-pink" type="button">📷 ENTRAR NA FESTA</button>
-      <p class="hint" style="text-align:center">Abre a câmera aqui dentro. Aponta para o QR <b>PEDIR MÚSICA</b> ou <b>QUERO CANTAR</b> da tela do PC — nome e cor entram sozinhos, sem colar código.</p>
+      <p class="hint" style="text-align:center">Abre a câmera aqui dentro. Aponta para o QR <b>ENTRE NA FESTA</b> da tela do PC — nome e cor entram sozinhos, sem colar código.</p>
       <h2 style="margin-top:26px">🎟️ Teu código da festa</h2>
       <canvas id="qr-canvas" width="264" height="264"></canvas>
       <div class="code-box" id="import-code"></div>
@@ -157,7 +157,7 @@ input:focus{border-color:var(--gold)}
       <h2 style="margin-top:26px">No dia da festa 🎉</h2>
       <ol class="steps">
         <li>Conecta no <b>Wi-Fi da casa</b> e volta para esta página.</li>
-        <li>Toca em <b>ENTRAR NA FESTA</b> e aponta a câmera para o QR da tela do PC — <b>PEDIR MÚSICA</b> abre em PEDIR e <b>QUERO CANTAR</b> abre em CANTAR.</li>
+        <li>Toca em <b>ENTRAR NA FESTA</b> e aponta a câmera para o QR <b>ENTRE NA FESTA</b> da tela do PC — abre em PEDIR, com CANTAR, PLACAR e PERFIL embaixo.</li>
         <li>Pronto: teu nome e tua cor entram sozinhos. A foto tu escolhe ali rapidinho, se quiser.</li>
         <li>Se a câmera não abrir, escaneia o QR com a câmera normal do celular, toca em <b>“Tenho código de pré-cadastro”</b> e cola o código acima.</li>
       </ol>
@@ -170,7 +170,7 @@ input:focus{border-color:var(--gold)}
 
 <section id="scanner" class="scanner hidden" aria-label="Ler QR da festa">
   <h2>📷 ENTRAR NA FESTA</h2>
-  <p class="scan-hint">Aponta para o QR <b>PEDIR MÚSICA</b> ou <b>QUERO CANTAR</b> da tela do PC.</p>
+  <p class="scan-hint">Aponta para o QR <b>ENTRE NA FESTA</b> da tela do PC.</p>
   <div class="scan-stage">
     <video id="scan-video" autoplay muted playsinline></video>
     <div class="scan-frame" aria-hidden="true"></div>
@@ -265,7 +265,7 @@ function handleScannedQr(raw,profileCode){
   if(!target){
     if(raw!==lastBadQr){
       lastBadQr=raw;
-      setScanStatus("Esse QR não é o da festa. Aponta para PEDIR MÚSICA ou QUERO CANTAR na tela do PC. 📺");
+      setScanStatus("Esse QR não é o da festa. Aponta para ENTRE NA FESTA na tela do PC. 📺");
     }
     return false;
   }
