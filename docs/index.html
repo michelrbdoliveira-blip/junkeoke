@@ -61,6 +61,13 @@ input:focus{border-color:var(--gold)}
 .code-box{background:rgba(10,6,38,.9);border:1.5px dashed var(--gold);border-radius:18px;padding:14px;font-size:15px;word-break:break-all;line-height:1.5;text-align:center}
 #qr-canvas{display:block;margin:14px auto;background:#fff;border-radius:16px;padding:0}
 .steps{margin:8px 0 0;padding-left:22px;line-height:1.65;font-size:16px}
+.queue-head{margin:20px 0 4px;font-size:17px}
+.locked-box{text-align:center;padding:10px 0 2px}
+.locked-box .big{font-size:30px;font-weight:800;color:var(--gold);line-height:1.2}
+.locked-box .pos{font-size:19px;margin-top:8px}
+.locked-box .song{font-size:17px;font-weight:600;margin-top:12px;line-height:1.35}
+.locked-acts{display:flex;gap:12px;margin-top:20px}
+.locked-acts .btn{flex:1}
 </style>
 </head>
 <body>
@@ -69,35 +76,37 @@ input:focus{border-color:var(--gold)}
   <div class="sub">Conhece, faz teu pré-cadastro e chega pronto pra cantar</div>
   <div style="text-align:center;margin:-6px 0 16px"><span class="demo-badge">DEMONSTRAÇÃO + PRÉ-CADASTRO</span></div>
 
-  <div class="chooser" role="tablist" aria-label="Escolher app">
-    <button type="button" id="choice-playlist" class="choice">
-      <img src="icon-junkeoke-192.png" alt="Junkeokê">
-      <span class="big">🎵 PEDIR MÚSICA</span>
-      <span class="small">Junkeokê — playlist livre da festa</span>
-    </button>
-    <button type="button" id="choice-karaoke" class="choice">
-      <img src="icon-cantor-192.png" alt="Cantor da Rodada">
-      <span class="big">🎤 QUERO CANTAR</span>
-      <span class="small">Cantor da Rodada — karaokê valendo nota</span>
-    </button>
-  </div>
-
-  <section id="page-cantar" class="page card">
-    <h2 class="page-title" id="search-title">Pedir uma música</h2>
-    <p class="hint" id="search-hint"></p>
-    <label for="search">Nome da música</label>
-    <input id="search" type="text" autocomplete="off" placeholder="Ex.: evidências">
+  <section id="page-pedir" class="page card">
+    <h2 class="page-title">Pedir uma música</h2>
+    <p class="hint">Playlist livre: adiciona quantas músicas quiser. 🎵</p>
+    <label for="pedir-search">Nome da música</label>
+    <input id="pedir-search" type="text" autocomplete="off" placeholder="Qualquer música, como você quiser">
     <div style="height:14px"></div>
-    <button id="btn-search" class="btn btn-primary" type="button">🔎 Buscar música</button>
-    <p id="search-status" class="hint"></p>
-    <div id="results"></div>
+    <button id="pedir-btn-search" class="btn btn-primary" type="button">🔎 Buscar música</button>
+    <p id="pedir-status" class="hint"></p>
+    <div id="pedir-results"></div>
+    <h2 class="queue-head">🎵 Fila da playlist</h2>
+    <div id="pedir-now" class="status"></div>
+    <div id="pedir-queue"></div>
+    <p class="hint">Exemplo de como aparece no dia da festa. 🎶</p>
   </section>
 
-  <section id="page-fila" class="page card hidden">
-    <h2 class="page-title" id="queue-title">Fila</h2>
-    <div id="now" class="status"></div>
-    <div id="queue"></div>
-    <p class="hint">Exemplo de como a fila aparece no dia da festa. 🎶</p>
+  <section id="page-cantar" class="page card hidden">
+    <h2 class="page-title">Escolher meu karaokê</h2>
+    <div id="cantar-search-area">
+      <p class="hint">Um pedido por vez. Entrou na fila, fecha ali até cantar. 🎤</p>
+      <label for="cantar-search">Nome da música</label>
+      <input id="cantar-search" type="text" autocomplete="off" placeholder="Ex.: evidências">
+      <div style="height:14px"></div>
+      <button id="cantar-btn-search" class="btn btn-primary" type="button">🔎 Buscar música</button>
+      <p id="cantar-status" class="hint"></p>
+      <div id="cantar-results"></div>
+    </div>
+    <div id="cantar-locked" class="locked-box hidden"></div>
+    <h2 class="queue-head">🎤 Fila do karaokê</h2>
+    <div id="cantar-now" class="status"></div>
+    <div id="cantar-queue"></div>
+    <p class="hint">Exemplo: ninguém interrompe quem canta, e a nota só aparece no final. ⭐</p>
   </section>
 
   <section id="page-placar" class="page card hidden">
@@ -136,7 +145,7 @@ input:focus{border-color:var(--gold)}
       <h2 style="margin-top:26px">No dia da festa 🎉</h2>
       <ol class="steps">
         <li>Conecta no <b>Wi-Fi da casa</b>.</li>
-        <li>Escaneia o QR da tela do PC — <b>PEDIR MÚSICA</b> ou <b>QUERO CANTAR</b>.</li>
+        <li>Escaneia o QR da tela do PC — <b>PEDIR MÚSICA</b> abre em PEDIR, <b>QUERO CANTAR</b> abre em CANTAR, e os 4 ícones ficam embaixo: PEDIR, CANTAR, PLACAR e PERFIL.</li>
         <li>Na tela de cadastro, toca em <b>“Tenho código de pré-cadastro”</b> e cola o código acima.</li>
         <li>Toca em <b>ENTRAR NA FESTA</b> — teu nome e tua cor já vêm prontos. A foto tu escolhe ali rapidinho, se quiser.</li>
       </ol>
@@ -150,11 +159,11 @@ input:focus{border-color:var(--gold)}
 <script>
 "use strict";
 var PALETTE=["#ff5d8f","#ffb340","#4dd0a6","#4da3ff","#b388ff","#ff7a59","#5ee1e6","#f2e14c"];
-var kind="playlist",currentPage="cantar",selectedColor=1,pendingPhoto="";
+var currentPage="pedir",selectedColor=1,pendingPhoto="";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3600)}
-function isKaraoke(){return kind==="karaoke"}
+
 
 /* --- código de pré-cadastro JK1 (nome+cor, sem nuvem) --- */
 function b64url(bytes){var s="";bytes.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
@@ -269,52 +278,82 @@ function drawQr(text){
     if(m[y][x]===1)ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
 }
 
-/* --- demonstração --- */
-var SAMPLE={
-  playlist:{now:"🎵 Tocando agora (pedido de <b>Ana</b>)<br>Imagine — John Lennon",
-    queue:[["Evidências","João"],["Garota de Ipanema","Maria"],["Tempo Perdido","Ana"],["Pais e Filhos","Pedro"]],
-    results:[["Evidências","Chitãozinho & Xororó",""],["Garota de Ipanema","Tom Jobim",""],["Tempo Perdido","Legião Urbana",""]]},
-  karaoke:{now:"🎤 Cantando agora: <b>Maria</b><br>Evidências (Karaokê)",
-    queue:[["Tempo Perdido (Karaokê)","João"],["Garota de Ipanema (Karaokê)","Ana"]],
-    results:[["Evidências (Karaokê)","Karaokê Brasil","KARAOKÊ"],["Evidências (Instrumental)","Piano Cover","INSTRUMENTAL"],["Tempo Perdido (Karaokê)","Karaokê Brasil","KARAOKÊ"]]}
+/* --- demonstração: controle unificado, 4 ícones embaixo --- */
+var playlistQueue=[["Evidências","João"],["Garota de Ipanema","Maria"],["Tempo Perdido","Bia"],["Pais e Filhos","Pedro"]];
+var karaokeQueue=[["Tempo Perdido (Karaokê)","João"],["Garota de Ipanema (Karaokê)","Bia"]];
+var RESULTS={
+  pedir:[["Evidências","Chitãozinho & Xororó",""],["Garota de Ipanema","Tom Jobim",""],["Pais e Filhos","Rock Nacional",""]],
+  cantar:[["Evidências (Karaokê)","Karaokê Brasil","KARAOKÊ"],["Evidências (Instrumental)","Piano Cover","INSTRUMENTAL"],["Tempo Perdido (Karaokê)","Karaokê Brasil","KARAOKÊ"]]
 };
-var STANDINGS=[["Maria",3,92,241],["João",2,85,158],["Ana",2,78,140],["Pedro",1,64,64]];
-function pages(){return isKaraoke()?["cantar","fila","placar","eu"]:["cantar","fila","eu"]}
-function showPage(page){if(pages().indexOf(page)<0)page="cantar";currentPage=page;
-  ["cantar","fila","placar","eu"].forEach(function(p){$("page-"+p).classList.toggle("hidden",p!==page)});
+var STANDINGS=[["Maria",3,92,241],["João",2,85,158],["Bia",2,78,140],["Pedro",1,64,64]];
+var myDemo=null,changingSong=false;
+function pages(){return ["pedir","cantar","placar","eu"]}
+function showPage(page){if(pages().indexOf(page)<0)page="pedir";currentPage=page;
+  pages().forEach(function(p){$("page-"+p).classList.toggle("hidden",p!==page)});
   Array.prototype.forEach.call(document.querySelectorAll("#bottom-nav button"),function(b){b.classList.toggle("sel",b.dataset.page===page)});
   window.scrollTo(0,0)}
-var NAV_ICONS={note:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 18V5l12-2v13'/><circle cx='6' cy='18' r='3'/><circle cx='18' cy='16' r='3'/></svg>",mic:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 10a7 7 0 0 0 14 0'/><path d='M12 19v3'/></svg>",list:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><path d='M9 6h11M9 12h11M9 18h11'/><path d='M4 6h.01M4 12h.01M4 18h.01' stroke-width='3.4'/></svg>",trophy:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 4h10v5a5 5 0 0 1-10 0z'/><path d='M7 5H4c0 3 1.5 5 4 5M17 5h3c0 3-1.5 5-4 5'/><path d='M12 14v4M8 21h8M10 18h4l.7 3H9.3z'/></svg>",person:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c.6-4 3.8-6 8-6s7.4 2 8 6'/></svg>"};
-function buildNav(){var labels=isKaraoke()?{cantar:["mic","CANTAR"],fila:["list","FILA"],placar:["trophy","PLACAR"],eu:["person","PERFIL"]}:{cantar:["note","PEDIR"],fila:["list","FILA"],eu:["person","PERFIL"]};$("bottom-nav").innerHTML=pages().map(function(p){return "<button type='button' data-page='"+p+"' aria-label='"+labels[p][1]+"'><span class='ic'>"+NAV_ICONS[labels[p][0]]+"</span>"+labels[p][1]+"</button>"}).join("");Array.prototype.forEach.call(document.querySelectorAll("#bottom-nav button"),function(b){b.onclick=function(){showPage(b.dataset.page)}});showPage(currentPage)}
+var NAV_ICONS={note:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 18V5l12-2v13'/><circle cx='6' cy='18' r='3'/><circle cx='18' cy='16' r='3'/></svg>",mic:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 10a7 7 0 0 0 14 0'/><path d='M12 19v3'/></svg>",trophy:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 4h10v5a5 5 0 0 1-10 0z'/><path d='M7 5H4c0 3 1.5 5 4 5M17 5h3c0 3-1.5 5-4 5'/><path d='M12 14v4M8 21h8M10 18h4l.7 3H9.3z'/></svg>",person:"<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21c.6-4 3.8-6 8-6s7.4 2 8 6'/></svg>"};
+function buildNav(){var labels={pedir:["note","PEDIR"],cantar:["mic","CANTAR"],placar:["trophy","PLACAR"],eu:["person","PERFIL"]};$("bottom-nav").innerHTML=pages().map(function(p){return "<button type='button' data-page='"+p+"' aria-label='"+labels[p][1]+"'><span class='ic'>"+NAV_ICONS[labels[p][0]]+"</span>"+labels[p][1]+"</button>"}).join("");Array.prototype.forEach.call(document.querySelectorAll("#bottom-nav button"),function(b){b.onclick=function(){showPage(b.dataset.page)}});showPage(currentPage)}
+function queueHtml(items,icon){
+  if(!items.length)return "<p class='hint'>Fila vazia por enquanto.</p>";
+  return items.map(function(item,i){
+    return "<div class='queue-item'><div class='qpos'>"+(i+1)+"</div><div style='flex:1;min-width:0'><div class='qtitle'>"+icon+" "+esc(item[0])+"</div><div class='qsub'>"+esc(item[1])+(item[1]==="Você"?" • é a tua! 🎉":"")+"</div></div></div>"}).join("");
+}
+function renderLock(){
+  var inQueue=!!myDemo;
+  $("cantar-search-area").classList.toggle("hidden",inQueue&&!changingSong);
+  var box=$("cantar-locked");
+  if(!inQueue||changingSong){box.classList.add("hidden");box.innerHTML="";return}
+  box.innerHTML="<div class='big'>Você está na fila</div>"+
+    "<div class='pos'>Posição <b>"+myDemo.position+"</b> na fila do karaokê</div>"+
+    "<div class='song'>"+esc(myDemo.title)+"</div>"+
+    "<div class='locked-acts'>"+
+    "<button id='btn-karaoke-cancel' class='btn btn-glass' type='button'>Cancelar</button>"+
+    "<button id='btn-karaoke-change' class='btn btn-primary' type='button'>Trocar música</button></div>";
+  box.classList.remove("hidden");
+  $("btn-karaoke-cancel").onclick=function(){
+    karaokeQueue=karaokeQueue.filter(function(item){return item[1]!=="Você"});
+    myDemo=null;changingSong=false;renderDemo();
+  };
+  $("btn-karaoke-change").onclick=function(){
+    changingSong=true;$("cantar-results").innerHTML="";$("cantar-search").value="";
+    $("cantar-status").textContent="Escolhe a música nova — tua posição na fila continua a mesma.";
+    renderLock();$("cantar-search").focus();
+  };
+}
 function renderDemo(){
-  var s=SAMPLE[kind];
-  $("choice-playlist").classList.toggle("sel",!isKaraoke());
-  $("choice-karaoke").classList.toggle("sel",isKaraoke());
-  $("app-title").textContent=isKaraoke()?"🎤 CANTOR DA RODADA":"🎵 JUNKEOKÊ";
-  $("app-title").style.fontSize=isKaraoke()?"34px":"44px";
-  $("search-title").textContent=isKaraoke()?"Escolher meu karaokê":"Pedir uma música";
-  $("search-hint").textContent=isKaraoke()
-    ?"Na festa: um pedido por vez, ninguém interrompe quem canta, e a nota só aparece no final. ⭐"
-    :"Na festa: playlist livre, pede quantas quiser — uma de cada por rodada. 🎶";
-  $("queue-title").textContent=isKaraoke()?"🎤 Fila do karaokê":"🎵 Fila da playlist";
-  $("now").innerHTML=s.now;
-  $("queue").innerHTML=s.queue.map(function(item,i){
-    return "<div class='queue-item'><div class='qpos'>"+(i+1)+"</div><div style='flex:1;min-width:0'><div class='qtitle'>"+esc(item[0])+"</div><div class='qsub'>"+esc(item[1])+"</div></div></div>"}).join("");
+  $("pedir-now").innerHTML="🎵 Tocando agora (pedido de <b>Bia</b>)<br>Imagine — John Lennon";
+  $("cantar-now").innerHTML="🎤 Cantando agora: <b>Maria</b><br>Evidências (Karaokê)";
+  $("pedir-queue").innerHTML=queueHtml(playlistQueue,"🎵");
+  $("cantar-queue").innerHTML=queueHtml(karaokeQueue,"🎤");
   $("standings").innerHTML=STANDINGS.map(function(r,i){
     return "<div class='stand-row'><div class='qpos'>"+(i+1)+"</div><div style='flex:1;min-width:0'><div class='qtitle'>"+esc(r[0])+"</div><div class='qsub'>"+r[1]+" música(s) • melhor nota "+r[2]+"</div></div><b>"+r[3]+" pts</b></div>"}).join("");
-  buildNav();showPage(currentPage);
+  renderLock();buildNav();showPage(currentPage);
 }
-$("choice-playlist").onclick=function(){kind="playlist";renderDemo()};
-$("choice-karaoke").onclick=function(){kind="karaoke";renderDemo()};
-$("btn-search").onclick=function(){
-  var q=$("search").value.trim();
-  $("search-status").textContent="Exemplo de resultados"+(q?" para “"+q+"”":"")+": toca numa música 👇";
-  $("results").innerHTML=SAMPLE[kind].results.map(function(v,i){
-    return "<button type='button' class='result' data-i='"+i+"'><span class='thumb'>"+(isKaraoke()?"🎤":"🎵")+"</span><span style='flex:1;min-width:0'><span class='t'>"+esc(v[0])+"</span><div class='c'>"+(v[2]?"<span class='tag'>"+v[2]+"</span> ":"")+esc(v[1])+"</div></span></button>"}).join("");
-  Array.prototype.forEach.call(document.querySelectorAll(".result"),function(b){
-    b.onclick=function(){toast(isKaraoke()?"🎤 Na festa, tu entraria na fila do karaokê!":"🎵 Na festa, ela entraria na playlist!");showPage("fila")}});
-};
-$("search").addEventListener("keydown",function(e){if(e.key==="Enter")$("btn-search").click()});
+function doSearch(tab){
+  var q=$(tab+"-search").value.trim();
+  $(tab+"-status").textContent="Exemplo de resultados"+(q?" para “"+q+"”":"")+": toca numa música 👇";
+  $(tab+"-results").innerHTML=RESULTS[tab].map(function(v,i){
+    return "<button type='button' class='result' data-i='"+i+"'><span class='thumb'>"+(tab==="cantar"?"🎤":"🎵")+"</span><span style='flex:1;min-width:0'><span class='t'>"+esc(v[0])+"</span><div class='c'>"+(v[2]?"<span class='tag'>"+v[2]+"</span> ":"")+esc(v[1])+"</div></span></button>"}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#"+tab+"-results .result"),function(b){
+    b.onclick=function(){
+      var v=RESULTS[tab][parseInt(b.dataset.i,10)];
+      $(tab+"-results").innerHTML="";$(tab+"-search").value="";$(tab+"-status").textContent="";
+      if(tab==="pedir"){playlistQueue.push([v[0],"Você"])}
+      else if(changingSong&&myDemo){
+        karaokeQueue[myDemo.position-1]=[v[0],"Você"];
+        myDemo.title=v[0];changingSong=false;
+      }else{
+        karaokeQueue.push([v[0],"Você"]);
+        myDemo={position:karaokeQueue.length,title:v[0]};
+      }
+      renderDemo();
+    }});
+}
+["pedir","cantar"].forEach(function(tab){
+  $(tab+"-btn-search").onclick=function(){doSearch(tab)};
+  $(tab+"-search").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch(tab)});
+});
 
 /* --- pré-cadastro guardado no celular --- */
 function buildSwatches(){
