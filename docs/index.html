@@ -66,6 +66,14 @@ input:focus{border-color:var(--gold)}
 .locked-box .big{font-size:30px;font-weight:800;color:var(--gold);line-height:1.2}
 .locked-box .pos{font-size:19px;margin-top:8px}
 .locked-box .song{font-size:17px;font-weight:600;margin-top:12px;line-height:1.35}
+.scanner{position:fixed;inset:0;z-index:100;background:#08031f;color:var(--cream);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+.scanner h2{text-align:center;margin:4px 0 6px;font-size:28px;color:var(--gold)}
+.scanner .scan-hint{text-align:center;color:var(--muted);line-height:1.45;margin:0 8px 14px}
+.scan-stage{position:relative;flex:1;min-height:320px;overflow:hidden;border:2px solid var(--border);border-radius:28px;background:#000;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.scan-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan-frame{position:absolute;left:50%;top:50%;width:min(72vw,340px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid var(--gold);border-radius:28px;box-shadow:0 0 0 999px rgba(0,0,0,.38),0 0 28px rgba(255,200,82,.45);pointer-events:none}
+.scan-status{min-height:52px;text-align:center;font-size:17px;font-weight:600;line-height:1.45;padding:14px 6px 10px}
+.scanner .btn{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -117,7 +125,7 @@ input:focus{border-color:var(--gold)}
 
   <section id="page-eu" class="page card hidden">
     <h2 class="page-title">Perfil — pré-cadastro</h2>
-    <p class="hint">Nome, cor e foto ficam <b>só neste celular</b> — nada vai para nuvem. No dia da festa tu mostra o código e entra direto.</p>
+    <p class="hint">Nome, cor e foto ficam <b>só neste celular</b> — nada vai para nuvem. No dia da festa, toca em <b>ENTRAR NA FESTA</b>, aponta a câmera para o QR da tela e teu perfil entra pronto.</p>
     <div class="photo-row" style="margin-top:14px">
       <div id="reg-avatar" class="avatar avatar-fallback">?</div>
       <div style="flex:1">
@@ -135,19 +143,23 @@ input:focus{border-color:var(--gold)}
     <p id="reg-error" class="hint" style="color:#ffb3c2"></p>
 
     <div id="code-area" class="hidden">
+      <h2 style="margin-top:26px">🎉 Chegou na festa?</h2>
+      <button id="btn-enter-party" class="btn btn-pink" type="button">📷 ENTRAR NA FESTA</button>
+      <p class="hint" style="text-align:center">Abre a câmera aqui dentro. Aponta para o QR <b>PEDIR MÚSICA</b> ou <b>QUERO CANTAR</b> da tela do PC — nome e cor entram sozinhos, sem colar código.</p>
       <h2 style="margin-top:26px">🎟️ Teu código da festa</h2>
       <canvas id="qr-canvas" width="264" height="264"></canvas>
       <div class="code-box" id="import-code"></div>
+      <p class="hint">Se a câmera não abrir, guarda este código: ele é o plano B para colar na tela de cadastro da festa.</p>
       <div style="height:12px"></div>
       <button id="btn-copy" class="btn btn-glass" type="button">📋 Copiar código</button>
       <div style="height:10px"></div>
       <button id="btn-share" class="btn btn-glass" type="button">📤 Guardar / compartilhar código</button>
       <h2 style="margin-top:26px">No dia da festa 🎉</h2>
       <ol class="steps">
-        <li>Conecta no <b>Wi-Fi da casa</b>.</li>
-        <li>Escaneia o QR da tela do PC — <b>PEDIR MÚSICA</b> abre em PEDIR, <b>QUERO CANTAR</b> abre em CANTAR, e os 4 ícones ficam embaixo: PEDIR, CANTAR, PLACAR e PERFIL.</li>
-        <li>Na tela de cadastro, toca em <b>“Tenho código de pré-cadastro”</b> e cola o código acima.</li>
-        <li>Toca em <b>ENTRAR NA FESTA</b> — teu nome e tua cor já vêm prontos. A foto tu escolhe ali rapidinho, se quiser.</li>
+        <li>Conecta no <b>Wi-Fi da casa</b> e volta para esta página.</li>
+        <li>Toca em <b>ENTRAR NA FESTA</b> e aponta a câmera para o QR da tela do PC — <b>PEDIR MÚSICA</b> abre em PEDIR e <b>QUERO CANTAR</b> abre em CANTAR.</li>
+        <li>Pronto: teu nome e tua cor entram sozinhos. A foto tu escolhe ali rapidinho, se quiser.</li>
+        <li>Se a câmera não abrir, escaneia o QR com a câmera normal do celular, toca em <b>“Tenho código de pré-cadastro”</b> e cola o código acima.</li>
       </ol>
       <p class="hint">O código guarda só nome e cor. A foto fica neste celular e tu coloca na hora — assim ninguém precisa enviar foto para lugar nenhum.</p>
     </div>
@@ -156,6 +168,21 @@ input:focus{border-color:var(--gold)}
 <nav id="bottom-nav" class="bottom-nav" aria-label="Páginas"></nav>
 <div id="toast" class="toast"></div>
 
+<section id="scanner" class="scanner hidden" aria-label="Ler QR da festa">
+  <h2>📷 ENTRAR NA FESTA</h2>
+  <p class="scan-hint">Aponta para o QR <b>PEDIR MÚSICA</b> ou <b>QUERO CANTAR</b> da tela do PC.</p>
+  <div class="scan-stage">
+    <video id="scan-video" autoplay muted playsinline></video>
+    <div class="scan-frame" aria-hidden="true"></div>
+  </div>
+  <canvas id="scan-canvas" class="hidden"></canvas>
+  <div id="scan-status" class="scan-status">Abrindo a câmera…</div>
+  <button id="btn-scan-cancel" class="btn btn-glass" type="button">Cancelar</button>
+</section>
+
+<!-- jsQR 1.4.0 (Apache-2.0), cópia local: ver jsQR-LICENSE.txt.
+     Só entra quando o navegador não tem BarcodeDetector de QR. -->
+<script src="jsQR.js"></script>
 <script>
 "use strict";
 var PALETTE=["#ff5d8f","#ffb340","#4dd0a6","#4da3ff","#b388ff","#ff7a59","#5ee1e6","#f2e14c"];
@@ -173,6 +200,166 @@ function encodeProfile(name,color){
   var bytes=Array.prototype.slice.call(new TextEncoder().encode(payload));
   return "JK1:"+b64url(bytes)+":"+checksum(bytes);
 }
+
+/* --- ENTRAR NA FESTA: câmera lê o QR e leva o perfil junto ---
+   A demo (internet) não enxerga o perfil no endereço local da
+   festa, então ela mesma lê o QR, confere se é mesmo um QR de
+   convidado da rede de casa e redireciona com #perfil=JK1:...
+   O controle do convidado já importa esse payload sozinho. */
+// FESTA_QR_BEGIN
+function isLocalPartyHost(hostname){
+  var host=String(hostname||"").toLowerCase().replace(/^\[|\]$/g,"");
+  if(host==="localhost"||host==="::1"||/\.local$/.test(host))return true;
+  var m=host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if(!m)return false;
+  var a=+m[1],b=+m[2];
+  if(a>255||b>255||+m[3]>255||+m[4]>255)return false;
+  return a===10||a===127||(a===172&&b>=16&&b<=31)||
+    (a===192&&b===168)||(a===169&&b===254)||(a===100&&b>=64&&b<=127);
+}
+function partyUrlWithProfile(raw,profileCode){
+  var url;
+  try{url=new URL(String(raw||"").trim())}catch(e){return null}
+  if(url.protocol!=="http:"||url.username||url.password)return null;
+  if(!isLocalPartyHost(url.hostname))return null;
+  var m=url.pathname.match(/^\/(playlist|karaoke|festa)\/(\d{6})\/?$/);
+  if(!m)return null;
+  var queryCode=(url.searchParams.get("code")||"").replace(/\D/g,"");
+  if(queryCode&&queryCode!==m[2])return null;
+  url.search="";
+  url.searchParams.set("code",m[2]);
+  url.hash="perfil="+encodeURIComponent(profileCode);
+  return url.toString();
+}
+// FESTA_QR_END
+var scanStream=null,scanTimer=0,scanBusy=false,scanDone=false,lastBadQr="";
+function currentProfileCode(){
+  var name=$("reg-name").value.trim();
+  if(name){
+    localStorage.setItem("festa_precadastro",
+      JSON.stringify({name:name,color:selectedColor,photo:pendingPhoto}));
+    return encodeProfile(name,selectedColor);
+  }
+  try{
+    var p=JSON.parse(localStorage.getItem("festa_precadastro")||"{}");
+    if(p.name)return encodeProfile(p.name,p.color||0);
+  }catch(e){}
+  return "";
+}
+function setScanStatus(msg){$("scan-status").textContent=msg}
+function stopScanner(hide){
+  scanDone=true;scanBusy=false;
+  if(scanTimer){clearTimeout(scanTimer);scanTimer=0}
+  if(scanStream){
+    scanStream.getTracks().forEach(function(t){t.stop()});
+    scanStream=null;
+  }
+  var video=$("scan-video");
+  try{video.pause()}catch(e){}
+  video.srcObject=null;
+  if(hide!==false)$("scanner").classList.add("hidden");
+}
+function handleScannedQr(raw,profileCode){
+  if(scanDone||!raw)return false;
+  var target=partyUrlWithProfile(raw,profileCode);
+  if(!target){
+    if(raw!==lastBadQr){
+      lastBadQr=raw;
+      setScanStatus("Esse QR não é o da festa. Aponta para PEDIR MÚSICA ou QUERO CANTAR na tela do PC. 📺");
+    }
+    return false;
+  }
+  scanDone=true;
+  setScanStatus("Achei! Entrando na festa com teu perfil… 🎉");
+  stopScanner(false);
+  setTimeout(function(){location.href=target},250);
+  return true;
+}
+function scanLoop(detector,profileCode){
+  if(scanDone)return;
+  var video=$("scan-video");
+  function again(delay){
+    if(!scanDone)scanTimer=setTimeout(function(){scanLoop(detector,profileCode)},delay||140);
+  }
+  if(video.readyState<2||!video.videoWidth){again(180);return}
+  if(scanBusy){again(80);return}
+  scanBusy=true;
+  function finish(raw){
+    scanBusy=false;
+    if(!handleScannedQr(raw,profileCode))again();
+  }
+  if(detector){
+    detector.detect(video).then(function(codes){
+      var raw="";
+      if(codes&&codes.length)raw=codes[0].rawValue||"";
+      finish(raw);
+    }).catch(function(){finish("")});
+    return;
+  }
+  try{
+    var maxSide=960,scale=Math.min(1,maxSide/Math.max(video.videoWidth,video.videoHeight));
+    var canvas=$("scan-canvas");
+    canvas.width=Math.max(1,Math.round(video.videoWidth*scale));
+    canvas.height=Math.max(1,Math.round(video.videoHeight*scale));
+    var ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    var image=ctx.getImageData(0,0,canvas.width,canvas.height);
+    var found=(typeof jsQR==="function")
+      ?jsQR(image.data,canvas.width,canvas.height,{inversionAttempts:"attemptBoth"})
+      :null;
+    finish(found?found.data:"");
+  }catch(e){finish("")}
+}
+function makeQrDetector(){
+  if(!("BarcodeDetector" in window))return Promise.resolve(null);
+  try{
+    var detector=new BarcodeDetector({formats:["qr_code"]});
+    if(typeof BarcodeDetector.getSupportedFormats!=="function")
+      return Promise.resolve(detector);
+    return BarcodeDetector.getSupportedFormats().then(function(formats){
+      return formats.indexOf("qr_code")>=0?detector:null;
+    }).catch(function(){return null});
+  }catch(e){return Promise.resolve(null)}
+}
+function startScanner(){
+  var profileCode=currentProfileCode();
+  if(!profileCode){
+    $("reg-error").textContent="Escreve teu nome primeiro, guarda o perfil e aí entra na festa.";
+    $("reg-name").focus();
+    return;
+  }
+  $("reg-error").textContent="";
+  showCode($("reg-name").value.trim()||"Você",selectedColor);
+  scanDone=false;scanBusy=false;lastBadQr="";
+  $("scanner").classList.remove("hidden");
+  setScanStatus("Abrindo a câmera… 📷");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setScanStatus("Este navegador não abriu a câmera aqui dentro. Sem problema: escaneia o QR com a câmera normal do celular e cola teu código JK1 no cadastro da festa.");
+    return;
+  }
+  Promise.all([
+    navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}
+    }),
+    makeQrDetector()
+  ]).then(function(parts){
+    if(scanDone){parts[0].getTracks().forEach(function(t){t.stop()});return}
+    scanStream=parts[0];
+    var video=$("scan-video");
+    video.srcObject=scanStream;
+    setScanStatus("Aponta para o QR da tela do PC… 📺");
+    return video.play().then(function(){scanLoop(parts[1],profileCode)});
+  }).catch(function(err){
+    var denied=err&&(err.name==="NotAllowedError"||err.name==="SecurityError");
+    setScanStatus(denied
+      ?"A câmera ficou bloqueada. Libera a câmera para esta página ou usa o plano B: escaneia o QR com a câmera normal e cola teu código JK1."
+      :"Não consegui abrir a câmera. Usa o plano B: escaneia o QR com a câmera normal do celular e cola teu código JK1 no cadastro da festa.");
+  });
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&scanStream)stopScanner(true);
+});
 
 /* --- QR local (byte mode, correção M, versões 1-6) --- */
 var ECC=[10,16,26,18,24,16],BLK=[1,1,1,2,2,4],ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34]];
@@ -385,9 +572,11 @@ $("btn-save").onclick=function(){
   $("reg-error").textContent="";
   localStorage.setItem("festa_precadastro",JSON.stringify({name:name,color:selectedColor,photo:pendingPhoto}));
   showCode(name,selectedColor);
-  toast("Perfil guardado neste celular! 🎉 Mostra o código na festa.");
+  toast("Perfil guardado neste celular! 🎉 Na festa, toca em ENTRAR NA FESTA e aponta para o QR.");
   $("code-area").scrollIntoView({behavior:"smooth"});
 };
+$("btn-enter-party").onclick=startScanner;
+$("btn-scan-cancel").onclick=function(){stopScanner(true)};
 $("btn-copy").onclick=function(){
   var code=$("import-code").textContent;
   function done(){toast("Código copiado! 📋 Cola nas tuas notas para não perder.")}
@@ -398,7 +587,7 @@ $("btn-copy").onclick=function(){
 };
 $("btn-share").onclick=function(){
   var code=$("import-code").textContent;
-  var text="Meu código da festa 🎉\n"+code+"\n(No dia: escaneia o QR da tela, toca em “Tenho código de pré-cadastro”, cola o código e ENTRAR NA FESTA.)";
+  var text="Meu código da festa 🎉\n"+code+"\n(No dia: volta na página da festa, toca em ENTRAR NA FESTA e aponta a câmera para o QR da tela. Se a câmera não abrir, cola este código no cadastro.)";
   if(navigator.share)navigator.share({title:"Meu código da festa",text:text}).catch(function(){});
   else $("btn-copy").click();
 };
